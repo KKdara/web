@@ -17,13 +17,14 @@ else
     <table style="width: 100%; border-collapse: collapse;">
         <thead>
             <tr>
-                <th style="border-bottom: 1px solid #ddd; padding: 10px; text-align: left;">Товар</th>
-                <th style="border-bottom: 1px solid #ddd; padding: 10px; text-align: left;">Цена</th>
-                <th style="border-bottom: 1px solid #ddd; padding: 10px; text-align: left;">Количество</th>
-                <th style="border-bottom: 1px solid #ddd; padding: 10px; text-align: left;">Сумма</th>
-                <th style="border-bottom: 1px solid #ddd; padding: 10px; text-align: left;"></th>
+                <th style="border-bottom: 1px solid #ddd; padding: 10px;">Товар</th>
+                <th style="border-bottom: 1px solid #ddd; padding: 10px;">Цена</th>
+                <th style="border-bottom: 1px solid #ddd; padding: 10px;">Количество</th>
+                <th style="border-bottom: 1px solid #ddd; padding: 10px;">Сумма</th>
+                <th style="border-bottom: 1px solid #ddd; padding: 10px;"></th>
             </tr>
         </thead>
+
         <tbody>
             @foreach (var item in Model)
             {
@@ -31,30 +32,125 @@ else
                     <td style="padding: 10px;">@item.ProductName</td>
                     <td style="padding: 10px;">@item.Price ₽</td>
                     <td style="padding: 10px;">
-                        <form asp-action="UpdateQuantity" method="post" style="display: inline;">
+                        <form asp-action="UpdateQuantity" method="post" style="display:inline;">
                             <input type="hidden" name="id" value="@item.ProductId" />
-                            <input type="number" name="quantity" value="@item.Quantity" min="1" style="width: 60px;" onchange="this.form.submit()" />
+                            <input type="number" name="quantity" value="@item.Quantity" min="1"
+                                   style="width:60px;" onchange="this.form.submit()" />
                         </form>
                     </td>
                     <td style="padding: 10px;">@item.Total ₽</td>
                     <td style="padding: 10px;">
-                        <a href="/Cart/Remove?id=@item.ProductId" style="color: red; text-decoration: none;">Удалить</a>
+                        <a href="/Cart/Remove?id=@item.ProductId" style="color:red;">Удалить</a>
                     </td>
                 </tr>
             }
         </tbody>
+
         <tfoot>
             <tr>
-                <td colspan="3" style="padding: 10px; text-align: right; font-weight: bold;">Итого:</td>
-                <td style="padding: 10px; font-weight: bold;">@Model.Sum(x => x.Total) ₽</td>
+                <td colspan="3" style="text-align:right; font-weight:bold; padding:10px;">
+                    Итого:
+                </td>
+                <td style="font-weight:bold; padding:10px;">
+                    @Model.Sum(x => x.Total) ₽
+                </td>
                 <td></td>
             </tr>
         </tfoot>
     </table>
 
     <div style="margin-top: 20px; text-align: right;">
-        <a href="/Products" style="background-color: #EBDFCE; padding: 10px 20px; text-decoration: none; color: black; border-radius: 5px;">Продолжить покупки</a>
-        <a href="/Cart/Clear" style="background-color: #dc3545; color: white; padding: 10px 20px; text-decoration: none; border-radius: 5px; margin-left: 10px;">Очистить корзину</a>
-        <button style="background-color: #333; color: white; padding: 10px 20px; border: none; border-radius: 5px; margin-left: 10px;">Оформить заказ</button>
+        <a href="/Products"
+           style="background-color:#EBDFCE; padding:10px 20px; text-decoration:none; color:black; border-radius:5px;">
+            Продолжить покупки
+        </a>
+
+        <a href="/Cart/Clear"
+           style="background-color:#dc3545; color:white; padding:10px 20px; text-decoration:none; border-radius:5px; margin-left:10px;">
+            Очистить корзину
+        </a>
+
+        <!-- КНОПКА ОФОРМЛЕНИЯ -->
+        <button type="button" id="openOrderBtn"
+                style="background-color:#333; color:white; padding:10px 20px; border:none; border-radius:5px; margin-left:10px;">
+            Оформить заказ
+        </button>
     </div>
 }
+
+<!-- ===================== -->
+<!-- МОДАЛЬНОЕ ОКНО -->
+<!-- ===================== -->
+<div id="orderModal" style="
+    display:none;
+    position:fixed;
+    top:0;
+    left:0;
+    width:100%;
+    height:100%;
+    background:rgba(0,0,0,0.5);
+    justify-content:center;
+    align-items:center;
+    z-index:1000;
+">
+
+    <div style="
+        background:white;
+        padding:20px;
+        width:300px;
+        border-radius:10px;
+        position:relative;
+    ">
+
+        <h3>Оформление заказа</h3>
+
+        <!-- Кнопка закрытия -->
+        <span id="closeModal"
+              style="position:absolute; top:10px; right:15px; cursor:pointer;">
+            ✖
+        </span>
+
+        <!-- ФОРМА -->
+        <form asp-controller="Orders" asp-action="CreateOrder" method="post">
+
+            <input type="text" name="FullName" placeholder="ФИО" required />
+            <br /><br />
+
+            <input type="text" name="Phone" placeholder="Телефон" required />
+            <br /><br />
+
+            <input type="email" name="Email" placeholder="Email" required />
+            <br /><br />
+
+            <button type="submit">Подтвердить заказ</button>
+        </form>
+
+    </div>
+</div>
+
+<!-- ===================== -->
+<!-- JS ЛОГИКА -->
+<!-- ===================== -->
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const modal = document.getElementById("orderModal");
+    const openBtn = document.getElementById("openOrderBtn");
+    const closeBtn = document.getElementById("closeModal");
+
+    openBtn.onclick = function () {
+        modal.style.display = "flex";
+    };
+
+    closeBtn.onclick = function () {
+        modal.style.display = "none";
+    };
+
+    window.onclick = function (event) {
+        if (event.target === modal) {
+            modal.style.display = "none";
+        }
+    };
+
+});
+</script>

@@ -1,0 +1,94 @@
+@model IEnumerable<WebTechnology.Models.Product>
+
+@{
+    ViewData["Title"] = "Главная";
+}
+
+<h2>Товары</h2>
+
+<!-- Список товаров (если у тебя он уже есть) -->
+<div>
+    @foreach (var item in Model)
+    {
+        <div style="border:1px solid #ccc; padding:10px; margin-bottom:10px;">
+            <h4>@item.Name</h4>
+            <p>@item.Price</p>
+        </div>
+    }
+</div>
+
+<!-- Кнопка оформить заказ -->
+<button id="openOrderBtn">Оформить заказ</button>
+
+<!-- МОДАЛЬНОЕ ОКНО -->
+<div id="orderModal" style="
+    display:none;
+    position:fixed;
+    top:0;
+    left:0;
+    width:100%;
+    height:100%;
+    background:rgba(0,0,0,0.5);
+    justify-content:center;
+    align-items:center;
+">
+
+    <div style="
+        background:white;
+        padding:20px;
+        width:300px;
+        border-radius:10px;
+        position:relative;
+    ">
+
+        <h3>Оформление заказа</h3>
+
+        <!-- Кнопка закрытия -->
+        <span id="closeModal"
+              style="position:absolute; top:10px; right:15px; cursor:pointer;">
+            ✖
+        </span>
+
+        <!-- ФОРМА -->
+        <form asp-controller="Orders" asp-action="CreateOrder" method="post">
+
+            <div>
+                <input type="text" name="FullName" placeholder="ФИО" required />
+            </div>
+
+            <div>
+                <input type="text" name="Phone" placeholder="Телефон" required />
+            </div>
+
+            <div>
+                <input type="email" name="Email" placeholder="Email" required />
+            </div>
+
+            <br />
+
+            <button type="submit">Подтвердить заказ</button>
+        </form>
+
+    </div>
+</div>
+
+<!-- JS ЛОГИКА -->
+<script>
+    const modal = document.getElementById("orderModal");
+    const openBtn = document.getElementById("openOrderBtn");
+    const closeBtn = document.getElementById("closeModal");
+
+    openBtn.onclick = function () {
+        modal.style.display = "flex";
+    }
+
+    closeBtn.onclick = function () {
+        modal.style.display = "none";
+    }
+
+    window.onclick = function (event) {
+        if (event.target === modal) {
+            modal.style.display = "none";
+        }
+    }
+</script>
